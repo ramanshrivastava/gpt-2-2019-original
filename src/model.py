@@ -1,6 +1,17 @@
 import numpy as np
-import tensorflow as tf
-from tensorflow.contrib.training import HParams
+import tensorflow.compat.v1 as tf
+tf.disable_v2_behavior()
+
+class HParams:
+    """Simple replacement for tf.contrib.training.HParams"""
+    def __init__(self, **kwargs):
+        for k, v in kwargs.items():
+            setattr(self, k, v)
+    
+    def override_from_dict(self, d):
+        for k, v in d.items():
+            setattr(self, k, v)
+        return self
 
 def default_hparams():
     return HParams(

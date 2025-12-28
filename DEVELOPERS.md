@@ -9,29 +9,47 @@ Then, follow instructions for either native or Docker installation.
 
 ## Native Installation
 
-All steps can optionally be done in a virtual environment using tools such as `virtualenv` or `conda`.
+### Prerequisites
+- Python 3.9, 3.10, or 3.11 (recommended: 3.10)
+- [uv](https://github.com/astral-sh/uv) package manager (recommended) or pip
 
-Install tensorflow 1.12 (with GPU support, if you have a GPU and want everything to run faster)
-```
-pip3 install tensorflow==1.12.0
-```
-or
-```
-pip3 install tensorflow-gpu==1.12.0
-```
+### Setup with uv (Recommended)
 
-Install other python packages:
-```
-pip3 install -r requirements.txt
+1. Create and activate a virtual environment:
+```bash
+uv venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 ```
 
-Download the model data
+2. Install dependencies (includes TensorFlow 2.x):
+```bash
+uv pip install -r requirements.txt
 ```
-python3 download_model.py 124M
-python3 download_model.py 355M
-python3 download_model.py 774M
-python3 download_model.py 1558M
+
+3. Download a model:
+```bash
+python download_model.py 124M
 ```
+
+Available models: `124M`, `355M`, `774M`, `1558M` (larger = better quality, more memory)
+
+### Setup with pip (Alternative)
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python download_model.py 124M
+```
+
+### Model Memory Requirements
+
+| Model | Parameters | ~RAM/VRAM |
+|-------|------------|----------|
+| 124M  | 124M | ~500MB |
+| 355M  | 355M | ~1.5GB |
+| 774M  | 774M | ~3GB |
+| 1558M | 1.5B | ~6GB |
 
 ## Docker Installation
 
@@ -62,27 +80,41 @@ to override the standard stream settings in UTF-8 mode.
 ## Unconditional sample generation
 
 To generate unconditional samples from the small model:
+```bash
+python src/generate_unconditional_samples.py --model_name=124M --nsamples=1
 ```
-python3 src/generate_unconditional_samples.py | tee /tmp/samples
-```
-There are various flags for controlling the samples:
-```
-python3 src/generate_unconditional_samples.py --top_k 40 --temperature 0.7 | tee /tmp/samples
+
+For better quality output, tune the sampling parameters:
+```bash
+python src/generate_unconditional_samples.py --model_name=124M --top_k=40 --temperature=0.7 --nsamples=1
 ```
 
 To check flag descriptions, use:
-```
-python3 src/generate_unconditional_samples.py -- --help
+```bash
+python src/generate_unconditional_samples.py -- --help
 ```
 
-## Conditional sample generation
+## Conditional sample generation (Interactive)
 
-To give the model custom prompts, you can use:
+To interactively prompt the model and generate completions:
+```bash
+python src/interactive_conditional_samples.py --model_name=124M
 ```
-python3 src/interactive_conditional_samples.py --top_k 40
+
+For better quality output:
+```bash
+python src/interactive_conditional_samples.py --model_name=124M --top_k=40 --temperature=0.7
 ```
 
 To check flag descriptions, use:
+```bash
+python src/interactive_conditional_samples.py -- --help
 ```
-python3 src/interactive_conditional_samples.py -- --help
-```
+
+## Sampling Parameters
+
+- `--temperature`: Controls randomness (0.0 = deterministic, 1.0 = more random). Default: 1.0. Try 0.7 for coherent output.
+- `--top_k`: Limits sampling to top k tokens. Default: 0 (no limit). Try 40 for better quality.
+- `--top_p`: Nucleus sampling threshold. Default: 1.0.
+- `--nsamples`: Number of samples to generate. Default: 1.
+- `--length`: Number of tokens to generate. Default: determined by model.
